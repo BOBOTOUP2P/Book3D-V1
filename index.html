@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BOBOTOU BOOK - រកប្រាក់ចំណូលឥតគិតថ្លៃ</title>
+    <style>
+        :root {
+            --book-width: 380px;
+            --book-height: 520px;
+            --ocean-blue: #1a3a5f;
+            --ocean-dark: #0f2033;
+            --ocean-light: #2c5282;
+            --highlight: rgba(100, 200, 255, 0.3);
+            --signature-color: #00d2ff;
+            --transition-speed: 1.2s;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            background-color: #0a111a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            font-family: 'Kantumruy Pro', 'Segoe UI', sans-serif;
+            overflow: hidden;
+            perspective: 3000px;
+            touch-action: none;
+        }
+
+        .book {
+            position: relative;
+            width: var(--book-width);
+            height: var(--book-height);
+            transform-style: preserve-3d;
+            transform: rotateX(12deg) rotateY(-5deg);
+            transition: transform 0.6s ease-out;
+        }
+
+        .spine-shadow {
+            position: absolute;
+            left: -10px;
+            top: 0;
+            width: 20px;
+            height: 100%;
+            background: linear-gradient(to right, transparent 0%, rgba(0,0,0,0.2) 50%, transparent 100%);
+            z-index: 100;
+            pointer-events: none;
+            mix-blend-mode: multiply;
+        }
+
+        .paper {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            transform-origin: left;
+            transform-style: preserve-3d;
+            transition: transform var(--transition-speed) cubic-bezier(0.2, 0, 0.2, 1), z-index 0.1s;
+        }
+
+        .front, .back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            backface-visibility: hidden;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--ocean-blue);
+            color: #e2e8f0;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .page-number {
+            position: absolute;
+            bottom: 20px;
+            right: 25px;
+            font-size: 0.85rem;
+            color: rgba(144, 205, 244, 0.6);
+            font-weight: 300;
+        }
+
+        .front {
+            border-radius: 0 12px 12px 0;
+            background-image: 
+                linear-gradient(135deg, var(--highlight) 0%, transparent 50%),
+                linear-gradient(to right, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.05) 5%, transparent 20%);
+        }
+
+        .back {
+            transform: rotateY(180deg);
+            border-radius: 12px 0 0 12px;
+            background-image: 
+                linear-gradient(225deg, var(--highlight) 0%, transparent 50%),
+                linear-gradient(to left, rgba(0,0,0,0.3) 0%, rgba(0,0,0,0.05) 5%, transparent 20%);
+        }
+
+        .cover-front {
+            background: radial-gradient(circle at 30% 30%, var(--ocean-light) 10%, var(--ocean-dark) 100%) !important;
+            border: 2px solid rgba(255, 255, 255, 0.1) !important;
+            box-shadow: 15px 15px 40px rgba(0,0,0,0.5), inset 2px 2px 15px var(--highlight);
+            justify-content: center !important;
+            align-items: center !important;
+            text-align: center;
+            position: relative;
+        }
+
+        .brand-label {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            font-size: 20px;
+            font-weight: bold;
+            color: #90cdf4;
+            text-shadow: 0 0 10px var(--highlight);
+        }
+
+        .cover-image {
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid rgba(144, 205, 244, 0.3);
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.4);
+            margin-bottom: 20px;
+        }
+
+        .flipped {
+            transform: rotateY(-180deg);
+        }
+
+        .page-header-center {
+            text-align: center;
+            font-size: 1.4rem;
+            color: #90cdf4;
+            margin-bottom: 10px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .page-title-left {
+            text-align: left;
+            font-size: 1.1rem;
+            color: #fff;
+            margin-bottom: 15px;
+            border-bottom: 1px solid rgba(144, 205, 244, 0.2);
+            padding-bottom: 5px;
+        }
+
+        .content p {
+            line-height: 1.8;
+            color: #cbd5e0;
+            text-align: justify;
+            font-size: 0.92rem;
+            margin-bottom: 15px;
+        }
+
+        .method-box {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 3px solid #90cdf4;
+            margin-bottom: 20px;
+        }
+
+        .link-section {
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: #e2e8f0;
+        }
+
+        .link-text {
+            color: #90cdf4;
+            text-decoration: none;
+        }
+
+        .logo-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .site-logo {
+            width: 45px;
+            height: 45px;
+            object-fit: contain;
+            border-radius: 6px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+            background-color: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* ហត្ថលេខា SVG Styling - បង្រួមតូច និងខិតស្តាំ */
+        .signature-area {
+            margin-top: auto;
+            align-self: flex-end; /* រុញទៅខាងស្តាំ */
+            position: relative;
+            width: 160px; /* បង្រួមទំហំ container */
+            height: 90px;
+            margin-right: 10px;
+        }
+
+        .signature-svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .signature-path {
+            fill: none;
+            stroke: var(--signature-color);
+            stroke-width: 3;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            filter: drop-shadow(0 0 4px var(--signature-color));
+            animation: glow 3.5s infinite alternate ease-in-out;
+        }
+
+        .signature-name {
+            position: absolute;
+            bottom: 5px;
+            right: 0;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 12px;
+            font-weight: bold;
+            color: var(--signature-color);
+            opacity: 0.9;
+            letter-spacing: 0.5px;
+            text-shadow: 0 0 5px rgba(0, 210, 255, 0.6);
+        }
+
+        @keyframes glow {
+            0% { 
+                stroke-opacity: 0.4;
+                filter: drop-shadow(0 0 2px var(--signature-color));
+            }
+            100% { 
+                stroke-opacity: 1;
+                filter: drop-shadow(0 0 12px var(--signature-color));
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="book" id="book">
+        <div class="spine-shadow"></div>
+
+        <!-- ក្របមុខ -->
+        <div id="p-cover" class="paper">
+            <div class="front cover-front">
+                <div class="brand-label">BOBOTOU BOOK</div>
+                <img src="https://i.ibb.co/S737MrTc/IMG-1481.jpg" alt="[រូបភាពក្របសៀវភៅ]" class="cover-image" onerror="this.src='https://via.placeholder.com/130?text=IMG'">
+                <h1 style="font-size: 1.8rem; color: #fff; margin-bottom: 8px; letter-spacing: 1px;">រកប្រាក់ចំណូល ឥតគិតថ្លៃ</h1>
+                <p style="color: #90cdf4; font-size: 0.9rem; opacity: 0.9;">កម្រងចងក្រង តំណភ្ជាប់ វេបសាយ</p>
+            </div>
+            <div class="back"></div>
+        </div>
+
+        <!-- ទំព័រមាតិកា -->
+        <div id="p-intro" class="paper">
+            <div class="front">
+                <div class="content">
+                    <h2 style="text-align: center; color: #90cdf4; margin-bottom: 20px;">មាតិកា</h2>
+                    <p>
+                        នេះគឺជាសៀវភៅ ដែលក្រុមហ៊ុន <strong>BOBOTOU</strong> បានចងក្រងឡើងដើម្បីជួយសម្រួលក្នុងគោលបំណង ផ្ដល់អោយអតិថិជន ឬ សមាជិក ទាំងអស់ ងាយស្រួលរកប្រាក់ចំណូលបន្ថែមដោយឥតគិតថ្លៃ។
+                    </p>
+                    <p>
+                        ម៉្យាងវិញទៀត មានមាតិកាជាច្រើន ដែលសាងប្រាក់ចំណូល ដោយប្រើថវិកាឌីជីថល អនឡាញ ជារូបិយប័ណ្ណ (Crypto) ដើម្បីងាយស្រួលក្នុងធ្វើប្រតិបត្តិការ លឿន និង ឆាប់រហ័ស។ 
+                    </p>
+                    <p>
+                        ដូច្នេះហើយ ទើបពួកយើងបានសម្រេចចិត្ត ចងក្រង ជាសៀវភៅ ដែលមានតំណភ្ជាប់ (Link) និង រូបភាព ដើម្បីឱ្យងាយស្រួលសម្គាល់ ក៏ដូចជា ស្វែងរកផងដែរ។
+                    </p>
+                </div>
+            </div>
+            <div class="back"></div>
+        </div>
+
+        <!-- ទំព័រទី ១: Viefaucet -->
+        <div id="p1" class="paper">
+            <div class="front">
+                <div class="content">
+                    <div class="page-header-center">viefaucet</div>
+                    <div class="page-title-left">វេបសាយទី ១</div>
+                    <p>នេះជាវេបសាយ <strong>viefaucet</strong> ដែលអាចរកប្រាក់ចំណូល បានជាប្រភេទ រូបិយប័ណ្ណ (Crypto)។</p>
+                    <div class="method-box">
+                        <strong style="color: #90cdf4; display: block; margin-bottom: 5px;">វិធីរកប្រាក់ចំណូល:</strong>
+                        <p style="margin-bottom: 0; font-size: 0.9rem;">អ្នកគ្រាន់តែ ចុចជាវិនាទីរាប់ថយក្រោយ ឱ្យអស់វិនាទីនឹងទទួលបាន Coin ដែលគិតជា រូបិយប័ណ្ណណាមួយភ្លាម ហើយនឹងមានមុខងារសាងប្រាក់ចំណូលជាច្រើនទៀត...។</p>
+                    </div>
+                    <div class="link-section">
+                        <p style="margin-bottom: 10px;">- នេះជាតំណលីងវេបសាយ: <a href="https://viefaucet.com" class="link-text" target="_blank">viefaucet.com</a></p>
+                        <div class="logo-row">
+                            <span>- នេះជារូបLogoតំណាងវេបសាយ:</span>
+                            <img src="https://i.ibb.co/r1nqjHz/IMG-2364.webp" alt="[រូបភាព Logo របស់ Viefaucet]" class="site-logo">
+                        </div>
+                    </div>
+                </div>
+                <div class="page-number">ទំព័រ ១</div>
+            </div>
+            <div class="back"></div>
+        </div>
+
+        <!-- ទំព័រទី ២: ecos.vc -->
+        <div id="p2" class="paper">
+            <div class="front">
+                <div class="content">
+                    <div class="page-header-center">ecos.vc</div>
+                    <div class="page-title-left">វេបសាយទី ២</div>
+                    <p>នេះជាវេបសាយ <strong>ecos.vc</strong> ដែលអាចរកប្រាក់ចំណូល បានជាប្រភេទ រូបិយប័ណ្ណ (Crypto)។</p>
+                    <div class="method-box">
+                        <strong style="color: #90cdf4; display: block; margin-bottom: 5px;">វិធីរកប្រាក់ចំណូល:</strong>
+                        <p style="margin-bottom: 0; font-size: 0.9rem;">អ្នកគ្រាន់តែ ចុចជាវិនាទីរាប់ថយក្រោយ ឱ្យអស់វិនាទីនឹងទទួលបាន Coin ដែលគិតជា រូបិយប័ណ្ណណាមួយភ្លាម ហើយនឹងមានមុខងារសាងប្រាក់ចំណូលជាច្រើនទៀត...។</p>
+                    </div>
+                    <div class="link-section">
+                        <p style="margin-bottom: 10px;">- នេះជាតំណលីងវេបសាយ: <a href="https://ecos.vc" class="link-text" target="_blank">ecos.vc</a></p>
+                        <div class="logo-row">
+                            <span>- នេះជារូបLogoតំណាងវេបសាយ:</span>
+                            <img src="https://i.ibb.co/SwwGnFDn/IMG-2366.jpg" alt="[រូបភាព Logo របស់ Ecos]" class="site-logo">
+                        </div>
+                    </div>
+                </div>
+                <div class="page-number">ទំព័រ ២</div>
+            </div>
+            <div class="back"></div>
+        </div>
+
+        <!-- ទំព័រទី ៣: firefaucet.win -->
+        <div id="p3" class="paper">
+            <div class="front">
+                <div class="content">
+                    <div class="page-header-center">firefaucet.win</div>
+                    <div class="page-title-left">វេបសាយទី ៣</div>
+                    <p>នេះជាវេបសាយ <strong>firefaucet.win</strong> ដែលអាចរកប្រាក់ចំណូល បានជាប្រភេទ រូបិយប័ណ្ណ (Crypto)។</p>
+                    <div class="method-box">
+                        <strong style="color: #90cdf4; display: block; margin-bottom: 5px;">វិធីរកប្រាក់ចំណូល:</strong>
+                        <p style="margin-bottom: 0; font-size: 0.9rem;">មានមុខងារ "Auto Faucet" ដែលរត់ដោយស្វ័យប្រវត្តិប្រសិនបើអ្នកមាន Auto Claim Points។ មានប្រព័ន្ធ Level ដែលកាន់តែខ្ពស់ កាន់តែទទួលបាន Bonus ច្រើន។</p>
+                    </div>
+                    <div class="link-section">
+                        <p style="margin-bottom: 10px;">- នេះជាតំណលីងវេបសាយ: <a href="https://firefaucet.win" class="link-text" target="_blank">firefaucet.win</a></p>
+                        <div class="logo-row">
+                            <span>- នេះជារូបLogoតំណាងវេបសាយ:</span>
+                            <img src="https://i.ibb.co/rGJK39G3/IMG-2367.png" alt="[រូបភាព Logo របស់ Firefaucet]" class="site-logo">
+                        </div>
+                    </div>
+                </div>
+                <div class="page-number">ទំព័រ ៣</div>
+            </div>
+            <div class="back"></div>
+        </div>
+
+        <!-- ទំព័រទី ៤: cointiply.com -->
+        <div id="p4" class="paper">
+            <div class="front">
+                <div class="content">
+                    <div class="page-header-center">cointiply.com</div>
+                    <div class="page-title-left">វេបសាយទី ៤</div>
+                    <p>នេះជាវេបសាយ <strong>cointiply.com</strong> ដែលអាចរកប្រាក់ចំណូល បានជាប្រភេទ រូបិយប័ណ្ណ (Crypto)។</p>
+                    <div class="method-box">
+                        <strong style="color: #90cdf4; display: block; margin-bottom: 5px;">វិធីរកប្រាក់ចំណូល:</strong>
+                        <p style="margin-bottom: 0; font-size: 0.9rem;">គឺជាវេបសាយ Faucet ដ៏ធំបំផុត។ អ្នកអាច Roll Faucet រៀងរាល់ម៉ោង, មើលវីដេអូ, មើលពាណិជ្ជកម្ម PTC និងលេងហ្គេមដើម្បីសន្សំ Coins។</p>
+                    </div>
+                    <div class="link-section">
+                        <p style="margin-bottom: 10px;">- នេះជាតំណលីងវេបសាយ: <a href="https://cointiply.com" class="link-text" target="_blank">cointiply.com</a></p>
+                        <div class="logo-row">
+                            <span>- នេះជារូបLogoតំណាងវេបសាយ:</span>
+                            <img src="https://i.ibb.co/LhqND88C/IMG-2368.jpg" alt="[រូបភាព Logo របស់ Cointiply]" class="site-logo">
+                        </div>
+                    </div>
+                </div>
+                <div class="page-number">ទំព័រ ៤</div>
+            </div>
+            <div class="back"></div>
+        </div>
+
+        <!-- ទំព័រទី ៥: FREEBITCO.IN -->
+        <div id="p5" class="paper">
+            <div class="front">
+                <div class="content">
+                    <div class="page-header-center">FREEBITCO.IN</div>
+                    <div class="page-title-left">វេបសាយទី ៥</div>
+                    <p>នេះជាវេបសាយ <strong>FREEBITCO.IN</strong> ដែលអាចរកប្រាក់ចំណូល បានជាប្រភេទ រូបិយប័ណ្ណ (Crypto)។</p>
+                    <div class="method-box">
+                        <strong style="color: #90cdf4; display: block; margin-bottom: 5px;">វិធីរកប្រាក់ចំណូល:</strong>
+                        <p style="margin-bottom: 0; font-size: 0.9rem;">វេបសាយ Bitcoin Faucet ចាស់វស្សាបំផុត។ អ្នកអាចចុច Claim យក BTC ឥតគិតថ្លៃរៀងរាល់ ១ម៉ោងម្ដង និងមានការចាប់ឆ្នោតផ្សងសំណាងប្រចាំសប្ដាហ៍។</p>
+                    </div>
+                    <div class="link-section">
+                        <p style="margin-bottom: 10px;">- នេះជាតំណលីងវេបសាយ: <a href="https://freebitco.in" class="link-text" target="_blank">freebitco.in</a></p>
+                        <div class="logo-row">
+                            <span>- នេះជារូបLogoតំណាងវេបសាយ:</span>
+                            <img src="https://i.ibb.co/rGMTTK3b/IMG-2369.jpg" alt="[រូបភាព Logo របស់ Freebitco]" class="site-logo">
+                        </div>
+                    </div>
+                </div>
+                <div class="page-number">ទំព័រ ៥</div>
+            </div>
+            <div class="back"></div>
+        </div>
+
+        <!-- ទំព័រទី ៦: coinpayu.com -->
+        <div id="p6" class="paper">
+            <div class="front">
+                <div class="content">
+                    <div class="page-header-center">coinpayu.com</div>
+                    <div class="page-title-left">វេបសាយទី ៦</div>
+                    <p>នេះជាវេបសាយ <strong>coinpayu.com</strong> ដែលអាចរកប្រាក់ចំណូល បានជាប្រភេទ រូបិយប័ណ្ណ (Crypto)។</p>
+                    <div class="method-box">
+                        <strong style="color: #90cdf4; display: block; margin-bottom: 5px;">វិធីរកប្រាក់ចំណូល:</strong>
+                        <p style="margin-bottom: 0; font-size: 0.9rem;">ផ្ដោតសំខាន់លើការមើលពាណិជ្ជកម្ម (Surf Ads) ជាវិនាទី។ អ្នកគ្រាន់តែបើកផ្ទាំងពាណិជ្ជកម្មទុកចោលតាមកំណត់ នោះអ្នកនឹងទទួលបាន Satoshi ភ្លាមៗ។</p>
+                    </div>
+                    <div class="link-section">
+                        <p style="margin-bottom: 10px;">- នេះជាតំណលីងវេបសាយ: <a href="https://coinpayu.com" class="link-text" target="_blank">coinpayu.com</a></p>
+                        <div class="logo-row">
+                            <span>- នេះជារូបLogoតំណាងវេបសាយ:</span>
+                            <img src="https://i.ibb.co/Rkt5HqTQ/IMG-2370.jpg" alt="[រូបភាព Logo របស់ Coinpayu]" class="site-logo">
+                        </div>
+                    </div>
+                </div>
+                <div class="page-number">ទំព័រ ៦</div>
+            </div>
+            <div class="back"></div>
+        </div>
+
+        <!-- ទំព័រទី ៧: adbtc.top -->
+        <div id="p7" class="paper">
+            <div class="front">
+                <div class="content">
+                    <div class="page-header-center">adbtc.top</div>
+                    <div class="page-title-left">វេបសាយទី ៧</div>
+                    <p>នេះជាវេបសាយ <strong>adbtc.top</strong> ដែលអាចរកប្រាក់ចំណូល បានជាប្រភេទ រូបិយប័ណ្ណ (Crypto)។</p>
+                    <div class="method-box">
+                        <strong style="color: #90cdf4; display: block; margin-bottom: 5px;">វិធីរកប្រាក់ចំណូល:</strong>
+                        <p style="margin-bottom: 0; font-size: 0.9rem;">ស្រដៀងនឹង Viefaucet ដែរ គឺប្រើវិធី Surf Ads ដើម្បីរក Bitcoin។ វាមានតម្លៃកម្រៃខ្ពស់សម្រាប់ការមើលពាណិជ្ជកម្មម្ដងៗ និងងាយស្រួលដកប្រាក់។</p>
+                    </div>
+                    <div class="link-section">
+                        <p style="margin-bottom: 10px;">- នេះជាតំណលីងវេបសាយ: <a href="https://adbtc.top" class="link-text" target="_blank">adbtc.top</a></p>
+                        <div class="logo-row">
+                            <span>- នេះជារូបLogoតំណាងវេបសាយ:</span>
+                            <img src="https://i.ibb.co/PvqxsPcT/IMG-2371.webp" alt="[រូបភាព Logo របស់ adBTC]" class="site-logo">
+                        </div>
+                    </div>
+                </div>
+                <div class="page-number">ទំព័រ ៧</div>
+            </div>
+            <div class="back"></div>
+        </div>
+
+        <!-- ទំព័រទី ៨: faucetcrypto.com -->
+        <div id="p8" class="paper">
+            <div class="front">
+                <div class="content">
+                    <div class="page-header-center">faucetcrypto.com</div>
+                    <div class="page-title-left">វេបសាយទី ៨</div>
+                    <p>នេះជាវេបសាយ <strong>faucetcrypto.com</strong> ដែលអាចរកប្រាក់ចំណូល បានជាប្រភេទ រូបិយប័ណ្ណ (Crypto)។</p>
+                    <div class="method-box">
+                        <strong style="color: #90cdf4; display: block; margin-bottom: 5px;">វិធីរកប្រាក់ចំណូល:</strong>
+                        <p style="margin-bottom: 0; font-size: 0.9rem;">មានពហុមុខងារដូចជា PTC, Shortlinks, និង Faucet។ រាល់ពេលអ្នកធ្វើការងារ អ្នកនឹងឡើង Level ដែលជួយបង្កើនភាគរយនៃប្រាក់ចំណូលរបស់អ្នក។</p>
+                    </div>
+                    <div class="link-section">
+                        <p style="margin-bottom: 10px;">- នេះជាតំណលីងវេបសាយ: <a href="https://faucetcrypto.com" class="link-text" target="_blank">faucetcrypto.com</a></p>
+                        <div class="logo-row">
+                            <span>- នេះជារូបLogoតំណាងវេបសាយ:</span>
+                            <img src="https://i.ibb.co/fzKfS2mx/IMG-2372.png" alt="[រូបភាព Logo របស់ Faucetcrypto]" class="site-logo">
+                        </div>
+                    </div>
+                </div>
+                <div class="page-number">ទំព័រ ៨</div>
+            </div>
+            <div class="back"></div>
+        </div>
+
+        <!-- ក្របក្រោយ -->
+        <div id="p-last" class="paper">
+            <div class="front cover-front">
+                <div class="content" style="padding: 20px;">
+                    <p style="color: #fff; font-size: 1.15rem; line-height: 1.8; text-align: center; margin-bottom: 30px;">
+                        សៀវភៅ ដែលបានចងក្រង និងស្វែងរកវេបសាយឥតគិតថ្លៃ នឹងធ្វើការអាប់ដេតបន្ថែមទៀត ដើម្បីងាយស្រួលដល់អតិថិជនទាំងអស់គ្នា។ សូមអរគុណ🙏។
+                    </p>
+                </div>
+                
+                <!-- ហត្ថលេខា SVG - បង្រួមតូច និងខិតស្តាំ -->
+                <div class="signature-area">
+                    <svg class="signature-svg" viewBox="0 0 200 120">
+                        <!-- អក្សរ B -->
+                        <path class="signature-path" d="M40,20 Q35,20 35,50 Q35,80 40,80 M40,20 Q65,20 65,40 Q65,50 50,50 Q70,50 70,70 Q70,80 40,80" />
+                        <!-- ឆ្នូត ៣ ជាន់ -->
+                        <path class="signature-path" d="M30,85 L100,85" />
+                        <path class="signature-path" d="M35,92 L110,92" />
+                        <path class="signature-path" d="M40,99 L120,99" />
+                        <!-- ក្បៀស -->
+                        <path class="signature-path" d="M125,95 Q130,105 120,110" />
+                    </svg>
+                    <div class="signature-name">BOBOTOU.io</div>
+                </div>
+            </div>
+            <div class="back"></div>
+        </div>
+    </div>
+
+    <script>
+        // --- Web Audio API (Spray Sound) ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playFlipSound() {
+            const bufferSize = audioCtx.sampleRate * 0.25;
+            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) { 
+                data[i] = Math.random() * 2 - 1; 
+            }
+
+            const noise = audioCtx.createBufferSource();
+            noise.buffer = buffer;
+
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.value = 3500;
+            filter.Q.value = 1.0;
+
+            const gain = audioCtx.createGain();
+            gain.gain.setValueAtTime(0, audioCtx.currentTime);
+            gain.gain.linearRampToValueAtTime(0.04, audioCtx.currentTime + 0.05);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.2);
+
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(audioCtx.destination);
+            noise.start();
+        }
+
+        // --- Logic បើកទំព័រ និងការគ្រប់គ្រង Z-Index ---
+        const papers = Array.from(document.querySelectorAll(".paper"));
+        const totalPapers = papers.length;
+        let startX = 0;
+        let currentPaperIdx = 0;
+
+        function initZIndex() {
+            papers.forEach((paper, idx) => {
+                paper.style.zIndex = totalPapers - idx;
+            });
+        }
+        initZIndex();
+
+        function updateZIndex() {
+            papers.forEach((paper, idx) => {
+                if (idx < currentPaperIdx) {
+                    paper.style.zIndex = idx + 1;
+                } else {
+                    paper.style.zIndex = totalPapers - idx;
+                }
+            });
+        }
+
+        function flipForward() {
+            if (currentPaperIdx < totalPapers) {
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                playFlipSound();
+
+                const paper = papers[currentPaperIdx];
+                paper.classList.add("flipped");
+                currentPaperIdx++;
+                updateZIndex();
+            }
+        }
+
+        function flipBackward() {
+            if (currentPaperIdx > 0) {
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                playFlipSound();
+
+                currentPaperIdx--;
+                const paper = papers[currentPaperIdx];
+                paper.classList.remove("flipped");
+                updateZIndex();
+            }
+        }
+
+        const handleStart = (e) => {
+            startX = e.type.includes('mouse') ? e.pageX : e.touches[0].clientX;
+        };
+
+        const handleEnd = (e) => {
+            const endX = e.type.includes('mouse') ? e.pageX : e.changedTouches[0].clientX;
+            const diff = startX - endX;
+            if (diff > 50) flipForward();
+            else if (diff < -50) flipBackward();
+        };
+
+        window.addEventListener("mousedown", handleStart);
+        window.addEventListener("mouseup", handleEnd);
+        window.addEventListener("touchstart", handleStart, { passive: true });
+        window.addEventListener("touchend", handleEnd, { passive: true });
+
+        document.addEventListener("mousemove", (e) => {
+            const x = (window.innerWidth / 2 - e.pageX) / 80;
+            const y = (window.innerHeight / 2 - e.pageY) / 80;
+            const book = document.getElementById("book");
+            book.style.transform = `rotateX(${12 + y}deg) rotateY(${-5 - x}deg)`;
+        });
+    </script>
+</body>
+</html>
